@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Real-Time Bus Tracking</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; }
+    h2 { padding: 10px; text-align: center; background: #0078D7; color: white; }
+    #map { height: 90vh; }
+  </style>
+</head>
+<body>
+  <h2>🚌 Real-Time Bus Tracking</h2>
+  <div id="map"></div>
+
+  <script>
+    // Initialize map centered on Chandigarh
+    var map = L.map('map').setView([30.7333, 76.7794], 13);
+
+    // Load OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: 'Map data © OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Store bus markers
+    var markers = {};
+
+    async function fetchBuses() {
+      try {
+        const res = await fetch("/bus_location");  // Flask API
+        const buses = await res.json();
+
+        for (let bus in buses) {
+          let {lat, lon} = buses[bus];
+          if (markers[bus]) {
+            markers[bus].setLatLng([lat, lon]); // Update marker position
+          } else {
+            markers[bus] = L.marker([lat, lon])
+              .addTo(map)
+              .bindPopup(`${bus} is here`);
+          }
+        }
+      } catch (err) {
+        console.error("Error fetching bus data:", err);
+      }
+    }
+
+    // Update every 2 seconds
+    setInterval(fetchBuses, 2000);
+    fetchBuses(); // Run immediately on load
+  </script>
+</body>
+</html>

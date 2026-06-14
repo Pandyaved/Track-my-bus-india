@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Real-Time Bus Tracking</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+</head>
+<body>
+  <h2>🚌 Real-Time Bus Tracking</h2>
+  <div id="map" style="height:600px;"></div>
+
+  <script>
+    var map = L.map('map').setView([30.7333, 76.7794], 13); // Center at Chandigarh
+    
+    // OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: 'Map data © OpenStreetMap contributors'
+    }).addTo(map);
+
+    var markers = {};
+
+    async function fetchBuses() {
+      try {
+        const res = await fetch("http://127.0.0.1:5000/get_buses");
+        const buses = await res.json();
+
+        for (let bus in buses) {
+          let {lat, lon} = buses[bus];
+          if (markers[bus]) {
+            markers[bus].setLatLng([lat, lon]);
+          } else {
+            markers[bus] = L.marker([lat, lon]).addTo(map).bindPopup(bus);
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching bus data:", error);
+      }
+    }
+
+    setInterval(fetchBuses, 2000); // Update every 2 seconds
+  </script>
+</body>
+</html>
